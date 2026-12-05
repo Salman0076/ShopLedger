@@ -17,8 +17,10 @@ test('CURRENT BEHAVIOUR: last unit and excess', () => {
     assert.equal(inventory.check([p], [line(2)]).ok, false);
   }
 });
-test('CURRENT BEHAVIOUR: zero quantity passes stock check', () => {
-  assert.equal(inventory.check([product()], [line(0)]).ok, true);
+test('Reject zero, negative, nonnumeric and fractional quantities', () => {
+  for (const qty of [0, -1, 'nope', 0.5]) {
+    assert.equal(inventory.check([product()], [line(qty)]).ok, false);
+  }
 });
 test('CURRENT BEHAVIOUR: pending cancellation', () => {
   const p = product();

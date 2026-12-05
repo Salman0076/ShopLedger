@@ -662,6 +662,8 @@ body {
 }
 
 .btn-link {
+  display: inline-block;
+  white-space: nowrap;
   background: #eff6ff;
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
