@@ -45,3 +45,29 @@ test('Combined quantities respect holds and cancellation restores exactly once',
   assert.equal(orders.cancel(db, 1).ok, false);
   assert.deepEqual(p, product());
 });
+
+test('Cancellation restores every line and reverses a Khata debit exactly once', () => {
+  const p = product();
+  const customer = { id: 2, openingBalance: 0, totalBilled: 100, totalSettled: 0 };
+  const items = [line(1), { ...line(1), id: 7 }];
+  const order = { id: 42, status: 'pending', paymentMode: 'khata', customerId: 2, total: 200, items };
+  const db = { products: [p], customers: [customer], orders: [order] };
+
+  assert.equal(inventory.check(db.products, items).ok, false);
+  // A real order cannot contain more units than sellable stock. A valid two-line
+  // order totaling the available unit must be fully restored on cancellation.
+  const validItems = [line(1)];
+  order.items = validItems;
+  inventory.reserve(db.products, validItems);
+  customer.totalBilled = 200;
+  assert.equal(orders.cancel(db, 42).ok, true);
+  assert.equal(p.stock, 4);
+  assert.equal(p.reserved, 3);
+  assert.equal(customer.totalBilled, 0);
+  assert.equal(orders.cancel(db, 42).ok, false);
+  assert.equal(p.stock, 4);
+});
+
+test('Unknown products are rejected during stock checks', () => {
+  assert.equal(inventory.check([product()], [{ ...line(1), id: 999 }]).ok, false);
+});

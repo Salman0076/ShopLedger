@@ -12,6 +12,13 @@ test('CURRENT BEHAVIOUR: date keys', () => {
   }
 });
 test('CURRENT BEHAVIOUR: newest first', () => assert.deepEqual(ids(), [2, 0, 1]));
+test('Orders on the same day sort by descending order id without mutating source', () => {
+  const db = { orders: [
+    { id: 4, date: '15/03/2022' }, { id: 9, date: '15/03/2022' }, { id: 5, date: '14/03/2022' }
+  ] };
+  assert.deepEqual(orders.list(db).map(o => o.id), [9, 4, 5]);
+  assert.deepEqual(db.orders.map(o => o.id), [4, 9, 5]);
+});
 test('CURRENT BEHAVIOUR: inclusive filters', () => {
   assert.deepEqual(ids({ from: '2022-01-30' }), [2, 0]);
   assert.deepEqual(ids({ to: '2022-01-30' }), [0, 1]);
@@ -33,7 +40,7 @@ for (const amount of [500, '500']) {
   });
 }
 test('CURRENT BEHAVIOUR: invalid payments', () => {
-  for (const amount of [0, -1, 'oops']) {
+  for (const amount of [0, -1, 'oops', '', '   ', 'Infinity', NaN, Infinity, null]) {
     const db = account();
     assert.equal(ledger.recordSettlement(db, 1, amount).ok, false);
     assert.deepEqual(db, account());
