@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Arial,sans-serif" fill="#17324a"><title>ShopLedger architecture and order flow</title><rect width="1200" height="800" fill="#f5f8fb"/><text x="36" y="49" font-size="31" fill="#17324a" font-weight="700">ShopLedger   /   Order lifecycle</text>
+<rect x="735" y="32" width="16" height="16" fill="#bd8118"/><text x="758" y="46" font-size="15" fill="#17324a" font-weight="400">Invoice</text>
+<rect x="882" y="32" width="16" height="16" fill="#26826e"/><text x="905" y="46" font-size="15" fill="#17324a" font-weight="400">Dates &amp; Khata</text>
+<rect x="1029" y="32" width="16" height="16" fill="#8261ba"/><text x="1052" y="46" font-size="15" fill="#17324a" font-weight="400">Inventory</text>
+<text x="36" y="81" font-size="16" fill="#17324a" font-weight="400">Follow 1–8 for checkout. Colour marks ticket scope. Printing is a separate request.</text>
+<rect x="36" y="104" width="320" height="68" rx="9" fill="white" stroke="#b6c8d6"/><text x="51" y="130" font-size="18" fill="#17324a" font-weight="700">public/   ·   Browser UI</text>
+<text x="51" y="154" font-size="15" fill="#17324a" font-weight="400">1   POST /api/orders</text>
+<text x="368" y="145" font-size="28" fill="#17324a" font-weight="400">→</text>
+<rect x="412" y="104" width="360" height="68" rx="9" fill="white" stroke="#b6c8d6"/><text x="427" y="130" font-size="18" fill="#17324a" font-weight="700">server.js   ·   Express</text>
+<text x="427" y="154" font-size="15" fill="#17324a" font-weight="400">Serves public/ and mounts routers at /api</text>
+<rect x="804" y="104" width="360" height="68" rx="9" fill="white" stroke="#b6c8d6"/><text x="819" y="130" font-size="18" fill="#17324a" font-weight="700">config.js   ·   Shared settings</text>
+<text x="819" y="154" font-size="15" fill="#17324a" font-weight="400">Port, shop, coupons, GST slabs and stock</text>
+<text x="36" y="210" font-size="16" fill="#17324a" font-weight="700">ROUTERS   /   routes/</text>
+<text x="412" y="210" font-size="16" fill="#17324a" font-weight="700">CHECKOUT   /   lib/   ·   called by routes/orders.js</text>
+<text x="804" y="210" font-size="16" fill="#17324a" font-weight="700">RELATED PATHS   /   lib/</text>
+<rect x="36" y="230" width="320" height="70" rx="9" fill="white" stroke="#b6c8d6"/><text x="51" y="256" font-size="18" fill="#17324a" font-weight="700">orders.js</text>
+<text x="51" y="280" font-size="15" fill="#17324a" font-weight="400">Create, list, fetch and cancel</text>
+<rect x="36" y="314" width="320" height="70" rx="9" fill="white" stroke="#b6c8d6"/><text x="51" y="340" font-size="18" fill="#17324a" font-weight="700">products.js</text>
+<text x="51" y="364" font-size="15" fill="#17324a" font-weight="400">Products and active coupons</text>
+<rect x="36" y="398" width="320" height="70" rx="9" fill="#d9f4ed" stroke="#26826e"/><text x="51" y="424" font-size="18" fill="#17324a" font-weight="700">customers.js</text>
+<text x="51" y="448" font-size="15" fill="#17324a" font-weight="400">Accounts and settlements → ledger.js</text>
+<rect x="36" y="482" width="320" height="70" rx="9" fill="white" stroke="#b6c8d6"/><text x="51" y="508" font-size="18" fill="#17324a" font-weight="700">reports.js</text>
+<text x="51" y="532" font-size="15" fill="#17324a" font-weight="400">Dashboard, reconciliation, preview, export</text>
+<text x="365" y="269" font-size="28" fill="#17324a" font-weight="400">→</text>
+<rect x="412" y="230" width="360" height="64" rx="9" fill="white" stroke="#b6c8d6"/><text x="427" y="256" font-size="18" fill="#17324a" font-weight="700">2   store.js</text>
+<text x="427" y="280" font-size="15" fill="#17324a" font-weight="400">read() loads the JSON database</text>
+<rect x="412" y="306" width="360" height="64" rx="9" fill="#eee5ff" stroke="#8261ba"/><text x="427" y="332" font-size="18" fill="#17324a" font-weight="700">3   inventory.js</text>
+<text x="427" y="356" font-size="15" fill="#17324a" font-weight="400">find() products and check() quantities</text>
+<rect x="412" y="382" width="360" height="64" rx="9" fill="white" stroke="#b6c8d6"/><text x="427" y="408" font-size="18" fill="#17324a" font-weight="700">4   pricing.js</text>
+<text x="427" y="432" font-size="15" fill="#17324a" font-weight="400">subtotal() and computeTotals()</text>
+<rect x="412" y="458" width="360" height="64" rx="9" fill="#d9f4ed" stroke="#26826e"/><text x="427" y="484" font-size="18" fill="#17324a" font-weight="700">5   ledger.js</text>
+<text x="427" y="508" font-size="15" fill="#17324a" font-weight="400">Khata only: chargeOrderToKhata()</text>
+<rect x="412" y="534" width="360" height="64" rx="9" fill="#eee5ff" stroke="#8261ba"/><text x="427" y="560" font-size="18" fill="#17324a" font-weight="700">6   inventory.js</text>
+<text x="427" y="584" font-size="15" fill="#17324a" font-weight="400">reserve() deducts physical stock</text>
+<rect x="412" y="610" width="360" height="64" rx="9" fill="white" stroke="#b6c8d6"/><text x="427" y="636" font-size="18" fill="#17324a" font-weight="700">7   orders.js</text>
+<text x="427" y="660" font-size="15" fill="#17324a" font-weight="400">add() assigns ID, date and saved totals</text>
+<rect x="412" y="686" width="360" height="64" rx="9" fill="white" stroke="#b6c8d6"/><text x="427" y="712" font-size="18" fill="#17324a" font-weight="700">8   store.js</text>
+<text x="427" y="736" font-size="15" fill="#17324a" font-weight="400">appendAudit() → write() → HTTP 201</text>
+<rect x="804" y="230" width="360" height="63" rx="9" fill="#d9f4ed" stroke="#26826e"/><text x="819" y="256" font-size="18" fill="#17324a" font-weight="700">dates.js</text>
+<text x="819" y="280" font-size="15" fill="#17324a" font-weight="400">today() and normalizeDateKey()</text>
+<rect x="804" y="305" width="360" height="63" rx="9" fill="white" stroke="#b6c8d6"/><text x="819" y="331" font-size="18" fill="#17324a" font-weight="700">coupons.js</text>
+<text x="819" y="355" font-size="15" fill="#17324a" font-weight="400">validate() and calculateDiscount()</text>
+<rect x="804" y="380" width="360" height="63" rx="9" fill="white" stroke="#b6c8d6"/><text x="819" y="406" font-size="18" fill="#17324a" font-weight="700">tax.js</text>
+<text x="819" y="430" font-size="15" fill="#17324a" font-weight="400">getRateForItem() and splitCgstSgst()</text>
+<rect x="804" y="455" width="360" height="63" rx="9" fill="white" stroke="#b6c8d6"/><text x="819" y="481" font-size="18" fill="#17324a" font-weight="700">reports.js</text>
+<text x="819" y="505" font-size="15" fill="#17324a" font-weight="400">Dashboard and GST reconciliation</text>
+<rect x="804" y="530" width="360" height="63" rx="9" fill="#fff0cb" stroke="#bd8118"/><text x="819" y="556" font-size="18" fill="#17324a" font-weight="700">invoice.js</text>
+<text x="819" y="580" font-size="15" fill="#17324a" font-weight="400">render() → computeInvoiceFigures()</text>
+<text x="804" y="620" font-size="16" fill="#17324a" font-weight="400">server.js serves GET /orders/:id/invoice</text>
+<rect x="36" y="580" width="320" height="65" rx="9" fill="#d9f4ed" stroke="#26826e"/><text x="51" y="606" font-size="18" fill="#17324a" font-weight="700">orders.js   ·   list()</text>
+<text x="51" y="630" font-size="15" fill="#17324a" font-weight="400">Search, date filters and sorting</text>
+<rect x="36" y="657" width="320" height="79" rx="9" fill="#eee5ff" stroke="#8261ba"/><text x="51" y="683" font-size="18" fill="#17324a" font-weight="700">orders.js   ·   cancel()</text>
+<text x="51" y="707" font-size="15" fill="#17324a" font-weight="400">release() and optional reverseOrderDebit()</text>
+<rect x="804" y="668" width="360" height="80" rx="9" fill="white" stroke="#b6c8d6"/><text x="819" y="694" font-size="18" fill="#17324a" font-weight="700">data/db.json</text>
+<text x="819" y="718" font-size="15" fill="#17324a" font-weight="400">Orders, products, customers, settlements,</text>
+<text x="819" y="737" font-size="15" fill="#17324a" font-weight="400">audit log and ID counters</text>
+<text x="776" y="720" font-size="24" fill="#17324a" font-weight="400">→</text>
+</svg>

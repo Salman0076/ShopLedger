@@ -1,0 +1,45 @@
+var test = require('node:test');
+var assert = require('node:assert/strict');
+var inventory = require('../lib/inventory');
+var orders = require('../lib/orders');
+
+function product() {
+  return { id: 7, sku: 'SPC-001', name: 'Chilli', hsn: '0904', price: 100, stock: 4, reserved: 3 };
+}
+function line(qty) {
+  const { id, sku, name, hsn, price } = product();
+  return { id, sku, name, hsn, price, qty };
+}
+test('CURRENT BEHAVIOUR: last unit and excess', () => {
+  for (const p of [product(), { ...product(), stock: 1, reserved: 0 }]) {
+    assert.equal(inventory.getSellableStock(p), 1);
+    assert.equal(inventory.check([p], [line(1)]).ok, true);
+    assert.equal(inventory.check([p], [line(2)]).ok, false);
+  }
+});
+test('CURRENT BEHAVIOUR: zero quantity passes stock check', () => {
+  assert.equal(inventory.check([product()], [line(0)]).ok, true);
+});
+test('CURRENT BEHAVIOUR: pending cancellation', () => {
+  const p = product();
+  const order = { id: 1007, status: 'pending', items: [line(1)] };
+  const db = { products: [p], orders: [order] };
+  const stock = () => [p.stock, p.reserved];
+  assert.deepEqual(stock(), [4, 3]);
+  inventory.reserve(db.products, order.items);
+  assert.deepEqual(stock(), [3, 3]);
+  assert.equal(orders.cancel(db, order.id).ok, true);
+  assert.equal(order.status, 'cancelled');
+  assert.deepEqual(stock(), [4, 3]);
+});
+
+test('Combined quantities respect holds and cancellation restores exactly once', () => {
+  const p = product();
+  assert.equal(inventory.check([p], [line(1), line(1)]).ok, false);
+  const order = { id: 1, status: 'pending', items: [line(1)] };
+  const db = { products: [p], orders: [order] };
+  inventory.reserve(db.products, order.items);
+  assert.equal(orders.cancel(db, 1).ok, true);
+  assert.equal(orders.cancel(db, 1).ok, false);
+  assert.deepEqual(p, product());
+});
